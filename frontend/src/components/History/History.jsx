@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { HistoryGrid } from './HistoryGrid';
 import { useAppContext } from '../contexts/AppContext';
 import { aiClient } from '../../utils/aiClient';
+import { Download, ChevronDown, FileJson, FileText, Table } from 'lucide-react';
 
 export function History({ showToast }) {
   const { user } = useAppContext();
@@ -10,6 +11,7 @@ export function History({ showToast }) {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState(null);
+  const [showExportOptions, setShowExportOptions] = useState(false);
 
   useEffect(() => {
     const fetchHistory = async () => {
@@ -33,6 +35,128 @@ export function History({ showToast }) {
 
     fetchHistory();
   }, [user]);
+
+  // Close export options when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (showExportOptions && !e.target.closest('.export-container')) {
+        setShowExportOptions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showExportOptions]);
+
+  const downloadFile = (content, fileName, contentType) => {
+    const a = document.createElement('a');
+    const file = new Blob([content], { type: contentType });
+    a.href = URL.createObjectURL(file);
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const getTestCases = (item) => {
+     const cases = item.testCases || item.test_cases || item.generated_tests || [];
+     if (typeof cases === 'string') {
+       try {
+         return JSON.parse(cases);
+       } catch (e) {
+         // If it's not JSON, split by lines if it looks like a list
+         return cases.split('\n').filter(line => line.trim().length > 0);
+       }
+     }
+     return cases;
+   };
+
+  const exportAsJSON = () => {
+    if (!selectedItem) return;
+    downloadFile(JSON.stringify(selectedItem, null, 2), `test-cases-history-${selectedItem.id}.json`, 'application/json');
+    showToast('Exported as JSON');
+    setShowExportOptions(false);
+  };
+
+  const exportAsCSV = () => {
+    if (!selectedItem) return;
+    const testCases = getTestCases(selectedItem);
+    if (!Array.isArray(testCases)) {
+      showToast('Cannot export non-array test cases as CSV');
+      return;
+    }
+
+    const headers = ['ID', 'Title', 'Severity', 'Category', 'Steps'];
+    const rows = testCases.map((tc, idx) => {
+      if (typeof tc === 'string') return [idx + 1, tc, '', '', ''];
+      return [
+        tc.id || idx + 1,
+        tc.title || tc.description || '',
+        tc.severity || '',
+        tc.category || tc.type || '',
+        Array.isArray(tc.testSteps) ? tc.testSteps.join(' | ') : (Array.isArray(tc.steps) ? tc.steps.map(s => s.action).join(' | ') : '')
+      ];
+    });
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+    
+    downloadFile(csvContent, `test-cases-history-${selectedItem.id}.csv`, 'text/csv');
+    showToast('Exported as CSV');
+    setShowExportOptions(false);
+  };
+
+  const exportAsTXT = () => {
+    if (!selectedItem) return;
+    const testCases = getTestCases(selectedItem);
+    
+    let content = `TEST CASE HISTORY REPORT\n`;
+    content += `========================\n\n`;
+    content += `ID: ${selectedItem.id}\n`;
+    content += `Requirement: ${selectedItem.requirement || 'N/A'}\n`;
+    content += `Module: ${selectedItem.module || 'N/A'}\n`;
+    content += `Test Type: ${selectedItem.testType || 'N/A'}\n`;
+    content += `Date: ${selectedItem.createdAt ? new Date(selectedItem.createdAt).toLocaleString() : 'N/A'}\n\n`;
+    
+    content += `TEST CASES\n`;
+    content += `----------\n\n`;
+    
+    if (Array.isArray(testCases)) {
+      testCases.forEach((tc, idx) => {
+        if (typeof tc === 'string') {
+          content += `TC-${idx + 1}: ${tc}\n`;
+        } else {
+          content += `TC-${tc.id || idx + 1}: ${tc.title || tc.description || 'Test Case'}\n`;
+          content += `Severity: ${tc.severity || 'N/A'}\n`;
+          content += `Category: ${tc.category || tc.type || 'N/A'}\n`;
+          content += `Description: ${tc.description || ''}\n`;
+          
+          const steps = tc.testSteps || tc.steps;
+          if (Array.isArray(steps)) {
+            content += `Steps:\n`;
+            steps.forEach((s, sIdx) => {
+              if (typeof s === 'string') {
+                content += `  ${sIdx + 1}. ${s}\n`;
+              } else {
+                content += `  ${s.step || sIdx + 1}. ${s.action || s}\n`;
+                if (s.expected) content += `     Expected: ${s.expected}\n`;
+              }
+            });
+          }
+          if (tc.testCode) {
+            content += `\nTest Code:\n${tc.testCode}\n`;
+          }
+        }
+        content += `\n------------------------------------------------\n\n`;
+      });
+    } else {
+      content += typeof testCases === 'string' ? testCases : JSON.stringify(testCases, null, 2);
+    }
+    
+    downloadFile(content, `test-cases-history-${selectedItem.id}.txt`, 'text/plain');
+    showToast('Exported as TXT');
+    setShowExportOptions(false);
+  };
 
   const filteredHistory = history.filter(item =>
     (item.requirement || item.code || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -290,7 +414,48 @@ export function History({ showToast }) {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="glass max-w-3xl w-full max-h-[85vh] overflow-y-auto rounded-2xl p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="syne text-xl font-bold text-[#e8e8f0]">Test Case Details</h2>
+              <div className="flex items-center gap-4">
+                <h2 className="syne text-xl font-bold text-[#e8e8f0]">Test Case Details</h2>
+                
+                {/* Export Dropdown in Modal */}
+                <div className="relative export-container">
+                  <button 
+                    onClick={() => setShowExportOptions(!showExportOptions)}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-[#6c63ff]/10 hover:bg-[#6c63ff]/20 text-[#a78bfa] rounded-lg border border-[#6c63ff]/30 transition-all font-medium text-xs"
+                  >
+                    <Download size={14} />
+                    Export
+                    <ChevronDown size={12} className={`transition-transform duration-200 ${showExportOptions ? 'rotate-180' : ''}`} />
+                  </button>
+                  
+                  {showExportOptions && (
+                    <div className="absolute left-0 mt-2 w-40 bg-[#0f172a] border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                      <button 
+                        onClick={exportAsJSON}
+                        className="flex items-center gap-2 w-full px-3 py-2.5 text-left text-xs text-slate-300 hover:bg-white/5 transition-colors border-b border-white/5"
+                      >
+                        <FileJson size={14} className="text-blue-400" />
+                        JSON Format
+                      </button>
+                      <button 
+                        onClick={exportAsCSV}
+                        className="flex items-center gap-2 w-full px-3 py-2.5 text-left text-xs text-slate-300 hover:bg-white/5 transition-colors border-b border-white/5"
+                      >
+                        <Table size={14} className="text-green-400" />
+                        CSV Format
+                      </button>
+                      <button 
+                        onClick={exportAsTXT}
+                        className="flex items-center gap-2 w-full px-3 py-2.5 text-left text-xs text-slate-300 hover:bg-white/5 transition-colors"
+                      >
+                        <FileText size={14} className="text-purple-400" />
+                        Text Report
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+              
               <button
                 onClick={() => setSelectedItem(null)}
                 className="text-[#66667a] hover:text-[#e8e8f0] text-3xl font-bold rounded-full p-1 hover:bg-[#6c63ff]/20 transition-colors"

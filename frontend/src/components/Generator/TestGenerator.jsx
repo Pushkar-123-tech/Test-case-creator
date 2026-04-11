@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import TestCaseCard from './TestCaseCard';
 import AISettings from './AISettings';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Download, ChevronDown, FileJson, FileText, Table } from 'lucide-react';
 import { aiClient } from '../../utils/aiClient';
 import { useAppContext } from '../contexts/AppContext';
 
@@ -21,6 +21,7 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
   const [extras, setExtras] = useState(null);
   const [loading, setLoading] = useState(false);
   const [activeView, setActiveView] = useState('tests'); // 'tests', 'analysis', 'insights'
+  const [showExportOptions, setShowExportOptions] = useState(false);
   const [generatorSettings, setGeneratorSettings] = useState({
     edgeCases: true,
     negativeTests: true,
@@ -40,6 +41,93 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
       maxCases: settings.maxTestCases || 20
     }));
   }, [settings]);
+
+  // Close export options when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (showExportOptions && !e.target.closest('.export-container')) {
+        setShowExportOptions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showExportOptions]);
+
+  const downloadFile = (content, fileName, contentType) => {
+    const a = document.createElement('a');
+    const file = new Blob([content], { type: contentType });
+    a.href = URL.createObjectURL(file);
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const exportAsJSON = () => {
+    const data = {
+      feature: requirement,
+      module,
+      testType,
+      coverage,
+      testCases,
+      analysis,
+      insights,
+      metrics
+    };
+    downloadFile(JSON.stringify(data, null, 2), `test-cases-${module.toLowerCase().replace(/\s+/g, '-')}.json`, 'application/json');
+    showToast('Exported as JSON');
+    setShowExportOptions(false);
+  };
+
+  const exportAsCSV = () => {
+    const headers = ['ID', 'Title', 'Severity', 'Type', 'Steps'];
+    const rows = testCases.map(tc => [
+      tc.id,
+      tc.title,
+      tc.severity,
+      tc.type,
+      tc.steps.map(s => `${s.step}. ${s.action} (Expected: ${s.expected})`).join(' | ')
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+    
+    downloadFile(csvContent, `test-cases-${module.toLowerCase().replace(/\s+/g, '-')}.csv`, 'text/csv');
+    showToast('Exported as CSV');
+    setShowExportOptions(false);
+  };
+
+  const exportAsTXT = () => {
+    let content = `TEST CASE REPORT\n`;
+    content += `================\n\n`;
+    content += `Feature: ${requirement}\n`;
+    content += `Module: ${module}\n`;
+    content += `Test Type: ${testType}\n`;
+    content += `Coverage: ${coverage}\n\n`;
+    content += `TEST CASES\n`;
+    content += `----------\n\n`;
+    
+    testCases.forEach(tc => {
+      content += `TC-${tc.id}: ${tc.title}\n`;
+      content += `Severity: ${tc.severity}\n`;
+      content += `Type: ${tc.type}\n`;
+      content += `Description: ${tc.description}\n`;
+      content += `Steps:\n`;
+      tc.steps.forEach(s => {
+        content += `  ${s.step}. ${s.action}\n`;
+        content += `     Expected: ${s.expected}\n`;
+      });
+      if (tc.testCode) {
+        content += `\nTest Code (Jest):\n${tc.testCode}\n`;
+      }
+      content += `\n------------------------------------------------\n\n`;
+    });
+    
+    downloadFile(content, `test-cases-${module.toLowerCase().replace(/\s+/g, '-')}.txt`, 'text/plain');
+    showToast('Exported as TXT');
+    setShowExportOptions(false);
+  };
 
   // Check for selected template on component mount or when selectedTemplate changes
   useEffect(() => {
@@ -260,11 +348,52 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
           {/* Generated Content Section */}
           <div className="glass p-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 border-b border-white/10 pb-6">
-              <div>
-                <h2 className="text-xl font-bold text-white mb-1">Generated Output</h2>
-                <p className="text-sm text-slate-400">
-                  {testCases.length} test cases and full codebase analysis
-                </p>
+              <div className="flex items-center justify-between w-full md:w-auto gap-4">
+                <div>
+                  <h2 className="text-xl font-bold text-white mb-1">Generated Output</h2>
+                  <p className="text-sm text-slate-400">
+                    {testCases.length} test cases and full codebase analysis
+                  </p>
+                </div>
+                
+                {testCases.length > 0 && (
+                  <div className="relative export-container ml-4">
+                    <button 
+                      onClick={() => setShowExportOptions(!showExportOptions)}
+                      className="flex items-center gap-2 px-4 py-2 bg-[#6c63ff]/10 hover:bg-[#6c63ff]/20 text-[#a78bfa] rounded-xl border border-[#6c63ff]/30 transition-all font-medium text-sm"
+                    >
+                      <Download size={16} />
+                      Export
+                      <ChevronDown size={14} className={`transition-transform duration-200 ${showExportOptions ? 'rotate-180' : ''}`} />
+                    </button>
+                    
+                    {showExportOptions && (
+                      <div className="absolute right-0 mt-2 w-48 bg-[#0f172a] border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                        <button 
+                          onClick={exportAsJSON}
+                          className="flex items-center gap-3 w-full px-4 py-3 text-left text-sm text-slate-300 hover:bg-white/5 transition-colors border-b border-white/5"
+                        >
+                          <FileJson size={16} className="text-blue-400" />
+                          Export as JSON
+                        </button>
+                        <button 
+                          onClick={exportAsCSV}
+                          className="flex items-center gap-3 w-full px-4 py-3 text-left text-sm text-slate-300 hover:bg-white/5 transition-colors border-b border-white/5"
+                        >
+                          <Table size={16} className="text-green-400" />
+                          Export as CSV
+                        </button>
+                        <button 
+                          onClick={exportAsTXT}
+                          className="flex items-center gap-3 w-full px-4 py-3 text-left text-sm text-slate-300 hover:bg-white/5 transition-colors"
+                        >
+                          <FileText size={16} className="text-purple-400" />
+                          Export as TXT
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               
               <div className="flex bg-slate-900/50 p-1 rounded-xl mt-4 md:mt-0">

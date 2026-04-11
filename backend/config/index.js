@@ -9,7 +9,7 @@ export const config = {
   // 🔥 Gemini AI
   gemini: {
     apiKey: process.env.GEMINI_API_KEY,
-    model: "gemini-1.5-flash",
+    model: process.env.GEMINI_MODEL || "gemini-1.5-flash",
     timeout: 30000
   },
 
