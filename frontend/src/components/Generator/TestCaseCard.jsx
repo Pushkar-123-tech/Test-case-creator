@@ -31,21 +31,21 @@ export default function TestCaseCard({ testCase }) {
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-semibold text-[#a78bfa]">TC-{testCase.id}</span>
-            <span className={`badge ${getSeverityColor(testCase.severity)}`}>{testCase.severity}</span>
-            <span className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase tracking-wider ${getCategoryColor(testCase.category)}`}>
-              {testCase.category || testCase.type || 'Functional'}
+            <span className={`badge ${getSeverityColor(String(testCase.severity))}`}>{String(testCase.severity || 'Medium')}</span>
+            <span className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase tracking-wider ${getCategoryColor(String(testCase.category))}`}>
+              {typeof testCase.category === 'object' ? JSON.stringify(testCase.category) : String(testCase.category || testCase.type || 'Functional')}
             </span>
           </div>
-          <h3 className="text-sm font-semibold text-[#e8e8f0] mb-1">{testCase.title}</h3>
-          <p className="text-xs text-[#88889a] leading-relaxed">{testCase.description}</p>
+          <h3 className="text-sm font-semibold text-[#e8e8f0] mb-1">{typeof testCase.title === 'object' ? JSON.stringify(testCase.title) : String(testCase.title || 'Test Case')}</h3>
+          <p className="text-xs text-[#88889a] leading-relaxed">{typeof testCase.description === 'object' ? JSON.stringify(testCase.description) : String(testCase.description || '')}</p>
         </div>
         <div className="flex items-center gap-2 ml-4">
           {testCase.priority && (
             <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
-              testCase.priority === 'high' ? 'text-red-400' : 
-              testCase.priority === 'medium' ? 'text-yellow-400' : 'text-green-400'
+              String(testCase.priority).toLowerCase() === 'high' ? 'text-red-400' : 
+              String(testCase.priority).toLowerCase() === 'medium' ? 'text-yellow-400' : 'text-green-400'
             }`}>
-              {testCase.priority}
+              {String(testCase.priority)}
             </span>
           )}
           {expanded ? <ChevronUp size={16} className="text-[#88889a]" /> : <ChevronDown size={16} className="text-[#88889a]" />}
@@ -63,8 +63,12 @@ export default function TestCaseCard({ testCase }) {
                   <div key={idx} className="flex gap-3 text-xs bg-slate-900/30 p-2.5 rounded-lg border border-white/5">
                     <span className="text-[#a78bfa] font-bold">{step.step || (idx + 1)}.</span>
                     <div className="flex-1">
-                      <div className="text-[#e8e8f0] mb-1">{step.action || 'No action specified'}</div>
-                      <div className="text-[#66667a] text-[11px] font-medium italic">Expected: {step.expected || 'No expectation specified'}</div>
+                      <div className="text-[#e8e8f0] mb-1">
+                        {typeof step.action === 'object' ? JSON.stringify(step.action) : String(step.action || 'No action specified')}
+                      </div>
+                      <div className="text-[#66667a] text-[11px] font-medium italic">
+                        Expected: {typeof step.expected === 'object' ? JSON.stringify(step.expected) : String(step.expected || 'No expectation specified')}
+                      </div>
                     </div>
                   </div>
                 ))

@@ -25,18 +25,19 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
     edgeCases: true,
     negativeTests: true,
     autoPrioritize: true,
-    selectedFramework: settings.framework,
-    selectedLanguageModel: settings.languageModel,
-    maxCases: settings.maxTestCases
+    selectedFramework: settings?.framework || 'jest',
+    selectedLanguageModel: settings?.languageModel || 'gemini-pro',
+    maxCases: settings?.maxTestCases || 20
   });
 
   useEffect(() => {
+    if (!settings) return;
     // Update generator settings when app settings change
     setGeneratorSettings(prev => ({
       ...prev,
-      selectedFramework: settings.framework,
-      selectedLanguageModel: settings.languageModel,
-      maxCases: settings.maxTestCases
+      selectedFramework: settings.framework || 'jest',
+      selectedLanguageModel: settings.languageModel || 'gemini-pro',
+      maxCases: settings.maxTestCases || 20
     }));
   }, [settings]);
 
@@ -61,34 +62,24 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
       return;
     }
 
-    // Validate API key is set
-    if (!settings.geminiApiKey) {
-      showToast('Please set your Gemini API key in Settings');
-      return;
-    }
-
     setLoading(true);
 
     try {
-      // Use real AI generation with settings applied
+      // Use real AI generation instead of mock
       const prompt = `
         Feature: ${requirement}
         Module: ${module}
         Test Type: ${testType}
-        Number of cases: ${Math.min(parseInt(caseCount), settings.maxTestCases)}
+        Number of cases: ${caseCount}
         Coverage: ${coverage}
-        Framework: ${settings.framework}
-        Language Model: ${settings.languageModel}
-        Settings: ${JSON.stringify(generatorSettings)}
+        Settings: ${JSON.stringify(settings)}
       `;
 
       const response = await aiClient.generateTests(prompt, testType.toLowerCase(), user?.id, {
         module,
-        caseCount: Math.min(parseInt(caseCount), settings.maxTestCases),
+        caseCount,
         coverage,
-        settings: generatorSettings,
-        framework: settings.framework,
-        languageModel: settings.languageModel
+        settings
       });
       console.log("AI Response:", response);
       
@@ -105,28 +96,30 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
               severity: 'Medium',
               type: testType !== 'Mixed' ? testType : 'Functional',
               coverage: coverage,
-              module: module,
-              framework: settings.framework
+              module: module
             };
           }
 
           // Convert testSteps array to the format expected by TestCaseCard
           let formattedSteps = [];
           if (tc.testSteps && Array.isArray(tc.testSteps)) {
-            formattedSteps = tc.testSteps.map((stepText, stepIndex) => {
+            formattedSteps = tc.testSteps.map((stepItem, stepIndex) => {
+              // Ensure stepItem is a string before calling .match()
+              const stepText = typeof stepItem === 'string' ? stepItem : JSON.stringify(stepItem);
+              
               // Try to parse "Step X: Description" format
               const stepMatch = stepText.match(/^Step (\d+):\s*(.+)$/);
               if (stepMatch) {
                 return {
                   step: parseInt(stepMatch[1]),
                   action: stepMatch[2],
-                  expected: tc.expectedResult?.output || 'Expected result'
+                  expected: typeof tc.expectedResult?.output === 'object' ? JSON.stringify(tc.expectedResult.output) : String(tc.expectedResult?.output || 'Expected result')
                 };
               } else {
                 return {
                   step: stepIndex + 1,
                   action: stepText,
-                  expected: tc.expectedResult?.output || 'Expected result'
+                  expected: typeof tc.expectedResult?.output === 'object' ? JSON.stringify(tc.expectedResult.output) : String(tc.expectedResult?.output || 'Expected result')
                 };
               }
             });
@@ -136,8 +129,8 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
             // Fallback: create a single step from description
             formattedSteps = [{
               step: 1,
-              action: tc.description || tc.title || 'Execute test',
-              expected: tc.expectedResult?.output || tc.expectedOutput || 'Expected result'
+              action: typeof tc.description === 'object' ? JSON.stringify(tc.description) : String(tc.description || tc.title || 'Execute test'),
+              expected: typeof tc.expectedResult?.output === 'object' ? JSON.stringify(tc.expectedResult.output) : String(tc.expectedResult?.output || tc.expectedOutput || 'Expected result')
             }];
           }
 
@@ -150,8 +143,7 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
             type: testType !== 'Mixed' ? testType : (index % 3 === 0 ? 'Functional' : index % 2 === 0 ? 'Regression' : 'E2E'),
             coverage: coverage,
             module: module,
-            testCode: tc.testCode,
-            framework: settings.framework
+            testCode: tc.testCode
           };
         });
         
@@ -246,9 +238,11 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                 <div>
                   <label className="text-sm font-medium text-slate-300 block mb-3">Number of Cases</label>
                   <select className="ai-input py-3" value={caseCount} onChange={(e) => setCaseCount(e.target.value)}>
-                    {[5, 10, 15, 20, 25].map(num => 
-                      num <= settings.maxTestCases ? <option key={num}>{num}</option> : null
-                    )}
+                    <option>5</option>
+                    <option>10</option>
+                    <option>15</option>
+                    <option>20</option>
+                    <option>25</option>
                   </select>
                 </div>
                 <div>
@@ -317,12 +311,17 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                           <h3 className="text-[#a78bfa] font-bold text-sm uppercase tracking-wider mb-4">Project Structure</h3>
-                          <p className="text-slate-300 text-sm leading-relaxed">{analysis.structure}</p>
+                          <p className="text-slate-300 text-sm leading-relaxed">
+                            {typeof analysis.structure === 'object' ? JSON.stringify(analysis.structure) : String(analysis.structure || 'No structure information available')}
+                          </p>
                         </div>
                         <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                           <h3 className="text-[#a78bfa] font-bold text-sm uppercase tracking-wider mb-4">Entry Points</h3>
                           <ul className="list-disc list-inside text-slate-300 text-sm space-y-2">
-                            {analysis.entryPoints?.map((ep, i) => <li key={i}>{ep}</li>)}
+                            {Array.isArray(analysis.entryPoints) ? 
+                              analysis.entryPoints.map((ep, i) => <li key={i}>{typeof ep === 'object' ? JSON.stringify(ep) : String(ep)}</li>) : 
+                              <li>No entry points identified</li>
+                            }
                           </ul>
                         </div>
                       </div>
@@ -339,13 +338,21 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                               </tr>
                             </thead>
                             <tbody className="text-slate-300">
-                              {analysis.apiEndpoints?.map((api, i) => (
+                              {Array.isArray(analysis.apiEndpoints) ? analysis.apiEndpoints.map((api, i) => (
                                 <tr key={i} className="border-b border-white/5 last:border-0">
-                                  <td className="py-3 pr-4"><span className={`px-2 py-0.5 rounded text-[10px] font-bold ${api.method === 'GET' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'}`}>{api.method}</span></td>
-                                  <td className="py-3 px-4 font-mono text-slate-400">{api.path}</td>
-                                  <td className="py-3 pl-4">{api.description}</td>
+                                  <td className="py-3 pr-4">
+                                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${String(api?.method).toUpperCase() === 'GET' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'}`}>
+                                      {String(api?.method || 'GET').toUpperCase()}
+                                    </span>
+                                  </td>
+                                  <td className="py-3 px-4 font-mono text-slate-400">{String(api?.path || api?.endpoint || '/')}</td>
+                                  <td className="py-3 pl-4">{typeof api?.description === 'object' ? JSON.stringify(api.description) : String(api?.description || 'No description')}</td>
                                 </tr>
-                              ))}
+                              )) : (
+                                <tr>
+                                  <td colSpan="3" className="py-4 text-center text-slate-500 italic">No API endpoints identified</td>
+                                </tr>
+                              )}
                             </tbody>
                           </table>
                         </div>
@@ -354,12 +361,16 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                       <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                         <h3 className="text-[#a78bfa] font-bold text-sm uppercase tracking-wider mb-4">Data Flow</h3>
                         <div className="flex items-center gap-4 text-sm font-mono overflow-x-auto pb-2">
-                          {analysis.dataFlow?.split('->').map((step, i, arr) => (
+                          {typeof analysis.dataFlow === 'string' ? analysis.dataFlow.split('->').map((step, i, arr) => (
                             <React.Fragment key={i}>
                               <div className="bg-slate-900 px-4 py-2 rounded border border-white/10 whitespace-nowrap text-slate-300">{step.trim()}</div>
                               {i < arr.length - 1 && <span className="text-slate-600">→</span>}
                             </React.Fragment>
-                          ))}
+                          )) : (
+                            <div className="text-slate-500 italic">
+                              {typeof analysis.dataFlow === 'object' ? JSON.stringify(analysis.dataFlow) : String(analysis.dataFlow || 'No data flow mapped')}
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -367,13 +378,19 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                         <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                           <h3 className="text-[#a78bfa] font-bold text-sm uppercase tracking-wider mb-4">Core Dependencies</h3>
                           <div className="flex flex-wrap gap-2">
-                            {analysis.dependencies?.map((dep, i) => <span key={i} className="bg-slate-900 px-3 py-1 rounded-full text-xs text-slate-400 border border-white/5">{dep}</span>)}
+                            {Array.isArray(analysis.dependencies) ? 
+                              analysis.dependencies.map((dep, i) => <span key={i} className="bg-slate-900 px-3 py-1 rounded-full text-xs text-slate-400 border border-white/5">{typeof dep === 'object' ? JSON.stringify(dep) : String(dep)}</span>) : 
+                              <span className="text-slate-500 italic text-xs">No dependencies identified</span>
+                            }
                           </div>
                         </div>
                         <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                           <h3 className="text-[#a78bfa] font-bold text-sm uppercase tracking-wider mb-4">Required Env Variables</h3>
                           <div className="flex flex-wrap gap-2">
-                            {analysis.envVars?.map((env, i) => <span key={i} className="bg-slate-900 px-3 py-1 rounded-full text-xs text-slate-400 border border-white/5 font-mono">{env}</span>)}
+                            {Array.isArray(analysis.envVars) ? 
+                              analysis.envVars.map((env, i) => <span key={i} className="bg-slate-900 px-3 py-1 rounded-full text-xs text-slate-400 border border-white/5 font-mono">{typeof env === 'object' ? JSON.stringify(env) : String(env)}</span>) : 
+                              <span className="text-slate-500 italic text-xs">No env variables identified</span>
+                            }
                           </div>
                         </div>
                       </div>
@@ -384,18 +401,22 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div className="bg-[#6c63ff]/10 p-6 rounded-2xl border border-[#6c63ff]/20 flex flex-col items-center justify-center text-center">
-                          <div className="text-3xl font-bold text-white mb-1">{metrics?.coverageEstimate || 'N/A'}</div>
+                          <div className="text-3xl font-bold text-white mb-1">
+                            {typeof metrics?.coverageEstimate === 'object' ? JSON.stringify(metrics.coverageEstimate) : String(metrics?.coverageEstimate || 'N/A')}
+                          </div>
                           <div className="text-xs text-[#a78bfa] uppercase font-bold tracking-widest">Coverage Estimate</div>
                         </div>
                         <div className="col-span-2 bg-white/5 p-6 rounded-2xl border border-white/10">
                           <h3 className="text-[#a78bfa] font-bold text-sm uppercase tracking-wider mb-4">High Risk Areas</h3>
                           <div className="flex flex-wrap gap-3">
-                            {metrics?.riskyAreas?.map((area, i) => (
+                            {Array.isArray(metrics?.riskyAreas) ? metrics.riskyAreas.map((area, i) => (
                               <div key={i} className="flex items-center gap-2 bg-red-500/10 text-red-400 px-4 py-2 rounded-xl text-sm border border-red-500/20">
                                 <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                                {area}
+                                {typeof area === 'object' ? JSON.stringify(area) : String(area)}
                               </div>
-                            ))}
+                            )) : (
+                              <div className="text-slate-500 italic text-sm">No risky areas identified</div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -407,12 +428,14 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                             Missing Validation
                           </h4>
                           <ul className="space-y-3">
-                            {insights.missingValidation?.map((item, i) => (
+                            {Array.isArray(insights.missingValidation) ? insights.missingValidation.map((item, i) => (
                               <li key={i} className="text-slate-400 text-sm flex gap-3">
                                 <span className="text-[#6c63ff] font-bold">•</span>
-                                {item}
+                                {typeof item === 'object' ? JSON.stringify(item) : String(item)}
                               </li>
-                            ))}
+                            )) : (
+                              <li className="text-slate-500 italic text-sm">No missing validation points</li>
+                            )}
                           </ul>
                         </div>
                         <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
@@ -421,12 +444,14 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                             Architecture Suggestions
                           </h4>
                           <ul className="space-y-3">
-                            {insights.suggestions?.map((item, i) => (
+                            {Array.isArray(insights.suggestions) ? insights.suggestions.map((item, i) => (
                               <li key={i} className="text-slate-400 text-sm flex gap-3">
                                 <span className="text-[#6c63ff] font-bold">•</span>
-                                {item}
+                                {typeof item === 'object' ? JSON.stringify(item) : String(item)}
                               </li>
-                            ))}
+                            )) : (
+                              <li className="text-slate-500 italic text-sm">No architecture suggestions</li>
+                            )}
                           </ul>
                         </div>
                       </div>
@@ -437,23 +462,27 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
                           <div>
                             <h4 className="text-[#a78bfa] text-xs font-bold uppercase tracking-widest mb-4">Security Improvements</h4>
                             <ul className="space-y-3">
-                              {extras?.securityImprovements?.map((item, i) => (
+                              {Array.isArray(extras?.securityImprovements) ? extras.securityImprovements.map((item, i) => (
                                 <li key={i} className="text-slate-300 text-sm flex gap-3 items-center">
                                   <div className="w-1.5 h-1.5 bg-[#6c63ff] rounded-full"></div>
-                                  {item}
+                                  {typeof item === 'object' ? JSON.stringify(item) : String(item)}
                                 </li>
-                              ))}
+                              )) : (
+                                <li className="text-slate-500 italic text-sm">No security recommendations</li>
+                              )}
                             </ul>
                           </div>
                           <div>
                             <h4 className="text-[#a78bfa] text-xs font-bold uppercase tracking-widest mb-4">Integration Strategies</h4>
                             <ul className="space-y-3">
-                              {extras?.integrationSuggestions?.map((item, i) => (
+                              {Array.isArray(extras?.integrationSuggestions) ? extras.integrationSuggestions.map((item, i) => (
                                 <li key={i} className="text-slate-300 text-sm flex gap-3 items-center">
                                   <div className="w-1.5 h-1.5 bg-[#6c63ff] rounded-full"></div>
-                                  {item}
+                                  {typeof item === 'object' ? JSON.stringify(item) : String(item)}
                                 </li>
-                              ))}
+                              )) : (
+                                <li className="text-slate-500 italic text-sm">No integration suggestions</li>
+                              )}
                             </ul>
                           </div>
                         </div>
@@ -476,7 +505,7 @@ export function TestGenerator({ showToast, selectedTemplate, onTemplateUsed }) {
 
         {/* Right Column */}
         <div className="flex flex-col gap-6 sticky top-8">
-          <AISettings settings={settings} setSettings={setSettings} />
+          <AISettings settings={generatorSettings} setSettings={setGeneratorSettings} />
 
           <button
             className={`btn-primary w-full py-5 text-lg font-semibold flex items-center justify-center gap-3 ${!loading ? 'animate-glow' : ''}`}

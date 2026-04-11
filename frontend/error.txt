@@ -1,0 +1,267 @@
+﻿
+> my-app@0.0.0 build
+> vite build
+
+[36mvite v8.0.3 [32mbuilding client environment for production...[36m[39m
+[2K
+node.exe : Error: Cannot 
+apply unknown utility 
+class `shadow-[0_0_30px_rg
+ba(99,`
+At line:1 char:1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo        
+      : NotSpecified: (E  
+  rror: Cannot a..._30p   
+ x_rgba(99,`:String) [    
+], RemoteException
+    + FullyQualifiedError 
+   Id : NativeCommandErr  
+  or
+ 
+    at onInvalidCandidate 
+(C:\Users\pushk\full_stack
+_projects\Hackathon\test-c
+reator\frontend\node_modul
+es\tailwindcss\dist\lib.js
+:21:1511)
+    at Ee (C:\Users\pushk\
+full_stack_projects\Hackat
+hon\test-creator\frontend\
+node_modules\tailwindcss\d
+ist\lib.js:16:36740)
+    at C:\Users\pushk\full
+_stack_projects\Hackathon\
+test-creator\frontend\node
+_modules\tailwindcss\dist\
+lib.js:21:355
+    at _r (C:\Users\pushk\
+full_stack_projects\Hackat
+hon\test-creator\frontend\
+node_modules\tailwindcss\d
+ist\lib.js:3:1733)
+    at I (C:\Users\pushk\f
+ull_stack_projects\Hackath
+on\test-creator\frontend\n
+ode_modules\tailwindcss\di
+st\lib.js:3:1377)
+    at Te (C:\Users\pushk\
+full_stack_projects\Hackat
+hon\test-creator\frontend\
+node_modules\tailwindcss\d
+ist\lib.js:21:172)
+    at mn (C:\Users\pushk\
+full_stack_projects\Hackat
+hon\test-creator\frontend\
+node_modules\tailwindcss\d
+ist\lib.js:38:294)
+    at async gn (C:\Users\
+pushk\full_stack_projects\
+Hackathon\test-creator\fro
+ntend\node_modules\tailwin
+dcss\dist\lib.js:38:631)
+    at async Xr (C:\Users\
+pushk\full_stack_projects\
+Hackathon\test-creator\fro
+ntend\node_modules\@tailwi
+ndcss\node\dist\index.js:1
+0:3416)
+    at async N (C:\Users\p
+ushk\full_stack_projects\H
+ackathon\test-creator\fron
+tend\node_modules\@tailwin
+dcss\postcss\dist\index.js
+:10:3979)
+    at async Object.Once (
+C:\Users\pushk\full_stack_
+projects\Hackathon\test-cr
+eator\frontend\node_module
+s\@tailwindcss\postcss\dis
+t\index.js:10:4251)
+    at async 
+LazyResult.runAsync (C:\Us
+ers\pushk\full_stack_proje
+cts\Hackathon\test-creator
+\frontend\node_modules\pos
+tcss\lib\lazy-result.js:29
+3:11)
+    at async runPostCSS (f
+ile:///C:/Users/pushk/full
+_stack_projects/Hackathon/
+test-creator/frontend/node
+_modules/vite/dist/node/ch
+unks/node.js:20945:19)
+    at async 
+compilePostCSS (file:///C:
+/Users/pushk/full_stack_pr
+ojects/Hackathon/test-crea
+tor/frontend/node_modules/
+vite/dist/node/chunks/node
+.js:20929:6)
+    at async compileCSS (f
+ile:///C:/Users/pushk/full
+_stack_projects/Hackathon/
+test-creator/frontend/node
+_modules/vite/dist/node/ch
+unks/node.js:20859:26)
+    at async TransformPlug
+inContextImpl.handler (fil
+e:///C:/Users/pushk/full_s
+tack_projects/Hackathon/te
+st-creator/frontend/node_m
+odules/vite/dist/node/chun
+ks/node.js:20375:47)
+    at async plugin (file:
+///C:/Users/pushk/full_sta
+ck_projects/Hackathon/test
+-creator/frontend/node_mod
+ules/rolldown/dist/shared/
+bindingify-input-options-e
+7ze4hPR.mjs:1129:16)
+    at async 
+plugin.<computed> (file://
+/C:/Users/pushk/full_stack
+_projects/Hackathon/test-c
+reator/frontend/node_modul
+es/rolldown/dist/shared/bi
+ndingify-input-options-e7z
+e4hPR.mjs:1593:12)
+transforming...Ô£ô 1783 modules transformed.
+[31mÔ£ù[39m Build 
+failed in 865ms
+[31merror during build:
+[31mBuild failed with 1 
+error:
+
+[plugin vite:css] C:/Users
+/pushk/full_stack_projects
+/Hackathon/test-creator/fr
+ontend/src/index.css:1:0
+CssSyntaxError: [postcss] 
+tailwindcss: C:/Users/push
+k/full_stack_projects/Hack
+athon/test-creator/fronten
+d/src/index.css:1:1: 
+Cannot apply unknown 
+utility class `shadow-[0_0
+_30px_rgba(99,`
+    at Input.error (C:\Use
+rs\pushk\full_stack_projec
+ts\Hackathon\test-creator\
+frontend\node_modules\post
+css\lib\input.js:135:16)
+    at Root.error (C:\User
+s\pushk\full_stack_project
+s\Hackathon\test-creator\f
+rontend\node_modules\postc
+ss\lib\node.js:146:32)
+    at Object.Once (C:\Use
+rs\pushk\full_stack_projec
+ts\Hackathon\test-creator\
+frontend\node_modules\@tai
+lwindcss\postcss\dist\inde
+x.js:10:6913)
+    at async 
+LazyResult.runAsync (C:\Us
+ers\pushk\full_stack_proje
+cts\Hackathon\test-creator
+\frontend\node_modules\pos
+tcss\lib\lazy-result.js:29
+3:11)
+    at async runPostCSS (f
+ile:///C:/Users/pushk/full
+_stack_projects/Hackathon/
+test-creator/frontend/node
+_modules/vite/dist/node/ch
+unks/node.js:20945:19)
+    at async 
+compilePostCSS (file:///C:
+/Users/pushk/full_stack_pr
+ojects/Hackathon/test-crea
+tor/frontend/node_modules/
+vite/dist/node/chunks/node
+.js:20929:6)
+    at async compileCSS (f
+ile:///C:/Users/pushk/full
+_stack_projects/Hackathon/
+test-creator/frontend/node
+_modules/vite/dist/node/ch
+unks/node.js:20859:26)
+    at async TransformPlug
+inContextImpl.handler (fil
+e:///C:/Users/pushk/full_s
+tack_projects/Hackathon/te
+st-creator/frontend/node_m
+odules/vite/dist/node/chun
+ks/node.js:20375:47)
+    at async plugin (file:
+///C:/Users/pushk/full_sta
+ck_projects/Hackathon/test
+-creator/frontend/node_mod
+ules/rolldown/dist/shared/
+bindingify-input-options-e
+7ze4hPR.mjs:1129:16)
+    at async 
+plugin.<computed> (file://
+/C:/Users/pushk/full_stack
+_projects/Hackathon/test-c
+reator/frontend/node_modul
+es/rolldown/dist/shared/bi
+ndingify-input-options-e7z
+e4hPR.mjs:1593:12)[31m
+    at aggregateBindingErr
+orsIntoJsError (file:///C:
+/Users/pushk/full_stack_pr
+ojects/Hackathon/test-crea
+tor/frontend/node_modules/
+rolldown/dist/shared/error
+-BLhcSyeg.mjs:48:18)
+    at 
+unwrapBindingResult (file:
+///C:/Users/pushk/full_sta
+ck_projects/Hackathon/test
+-creator/frontend/node_mod
+ules/rolldown/dist/shared/
+error-BLhcSyeg.mjs:18:128)
+    at #build (file:///C:/
+Users/pushk/full_stack_pro
+jects/Hackathon/test-creat
+or/frontend/node_modules/r
+olldown/dist/shared/rolldo
+wn-build-CPrIX9V6.mjs:3313
+:34)
+    at async 
+buildEnvironment (file:///
+C:/Users/pushk/full_stack_
+projects/Hackathon/test-cr
+eator/frontend/node_module
+s/vite/dist/node/chunks/no
+de.js:32849:64)
+    at async Object.build 
+(file:///C:/Users/pushk/fu
+ll_stack_projects/Hackatho
+n/test-creator/frontend/no
+de_modules/vite/dist/node/
+chunks/node.js:33271:19)
+    at async 
+Object.buildApp (file:///C
+:/Users/pushk/full_stack_p
+rojects/Hackathon/test-cre
+ator/frontend/node_modules
+/vite/dist/node/chunks/nod
+e.js:33268:153)
+    at async 
+CAC.<anonymous> (file:///C
+:/Users/pushk/full_stack_p
+rojects/Hackathon/test-cre
+ator/frontend/node_modules
+/vite/dist/node/cli.js:778
+:3) {
+  errors: [Getter/Setter]
+}[39m

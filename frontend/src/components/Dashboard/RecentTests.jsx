@@ -85,7 +85,7 @@ export default function RecentTests() {
                     } else if (typeof testCases === 'string') {
                       return `${testCases.split('\n').filter(line => line.trim().length > 0).length} test cases`;
                     }
-                    return test.code.substring(0, 50) + '...';
+                    return String(test.code || '').substring(0, 50) + '...';
                   })()}
                 </div>
               </div>

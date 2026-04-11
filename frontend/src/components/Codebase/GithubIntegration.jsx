@@ -219,15 +219,53 @@ export function GithubIntegration({ showToast }) {
             {/* Generated Tests List */}
             <div className="lg:col-span-2 space-y-4">
               <h3 className="syne text-lg font-bold text-[#e8e8f0]">Tailored Test Cases</h3>
-              {analysisResult.testCases?.map((tc, idx) => (
-                <div key={idx} className="bg-[#0f0f1d] border border-[#2a2a3c] rounded-xl p-5">
+              {analysisResult.testCases?.map((tc, idx) => {
+                const executionDetail = testResults?.details?.find(d => d.name === tc.title || d.name === tc.id);
+                return (
+                <div key={idx} className={`bg-[#0f0f1d] border ${executionDetail ? (executionDetail.status === 'passed' ? 'border-emerald-500/30' : 'border-red-500/30') : 'border-[#2a2a3c]'} rounded-xl p-5 transition-all duration-300`}>
                   <div className="flex justify-between items-start mb-3">
-                    <h4 className="font-semibold text-[#e8e8f0]">{tc.title || `Test Case ${idx + 1}`}</h4>
+                    <div className="flex flex-col gap-1">
+                      <h4 className="font-semibold text-[#e8e8f0]">{tc.title || `Test Case ${idx + 1}`}</h4>
+                      {executionDetail && (
+                        <div className={`text-[10px] font-bold uppercase flex items-center gap-1 ${executionDetail.status === 'passed' ? 'text-emerald-400' : 'text-red-400'}`}>
+                          {executionDetail.status === 'passed' ? <Check size={10} /> : <AlertCircle size={10} />}
+                          Test {executionDetail.status}
+                        </div>
+                      )}
+                    </div>
                     <span className="px-2 py-1 text-[10px] uppercase font-bold tracking-wider bg-[#1a1a2e] text-[#6c63ff] border border-[#2a2a3c] rounded">
                       {tc.category || 'Unit'}
                     </span>
                   </div>
                   <p className="text-sm text-[#8a8a9a] mb-4">{tc.description}</p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div className="bg-[#141423] p-3 rounded-lg border border-[#2a2a3c]">
+                      <div className="text-[#66667a] text-[10px] uppercase font-bold mb-1">Input</div>
+                      <div className="text-xs font-mono text-emerald-400/80 truncate">
+                        {executionDetail?.input || (typeof tc.input === 'object' ? JSON.stringify(tc.input) : String(tc.input || 'N/A'))}
+                      </div>
+                    </div>
+                    <div className="bg-[#141423] p-3 rounded-lg border border-[#2a2a3c]">
+                      <div className="text-[#66667a] text-[10px] uppercase font-bold mb-1">Expected Output</div>
+                      <div className="text-xs font-mono text-blue-400/80 truncate">
+                        {executionDetail?.expectedOutput || (typeof tc.expectedResult?.output === 'object' ? JSON.stringify(tc.expectedResult.output) : String(tc.expectedResult?.output || 'Success'))}
+                      </div>
+                    </div>
+                    {executionDetail && (
+                      <div className="col-span-1 md:col-span-2 bg-[#141423] p-3 rounded-lg border border-[#2a2a3c]">
+                        <div className="text-[#66667a] text-[10px] uppercase font-bold mb-1">Actual Output</div>
+                        <div className={`text-xs font-mono ${executionDetail.status === 'passed' ? 'text-emerald-400' : 'text-red-400'} whitespace-pre-wrap`}>
+                          {executionDetail.actualOutput || (executionDetail.status === 'passed' ? 'Matched Expected Output' : 'Unexpected behavior detected')}
+                        </div>
+                        {executionDetail.errorMessage && (
+                          <div className="mt-2 pt-2 border-t border-[#2a2a3c] text-[10px] text-red-400 font-mono">
+                            Error: {executionDetail.errorMessage}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
 
                   {tc.testCode && (
                     <div className="mt-3 relative">
@@ -240,7 +278,7 @@ export function GithubIntegration({ showToast }) {
                     </div>
                   )}
                 </div>
-              ))}
+              )})}
             </div>
 
             {/* Execution / Analytics Panel */}
