@@ -45,7 +45,8 @@ export const getTestCases = async (userId = null, limit = 10) => {
       .order("created_at", { ascending: false })
       .limit(limit);
 
-    if (userId) {
+    // Only filter by user_id if it's a valid UUID
+    if (userId && userId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89abAB][0-9a-f]{3}-[0-9a-f]{12}$/i)) {
       query = query.eq("user_id", userId);
     }
 
@@ -55,6 +56,24 @@ export const getTestCases = async (userId = null, limit = 10) => {
     return { success: true, data };
   } catch (error) {
     console.error("Error retrieving test cases:", error);
+    return { success: false, error: error.message };
+  }
+};
+
+/**
+ * Delete a test case from database
+ */
+export const deleteTestCase = async (id, userId = null) => {
+  try {
+    let query = supabase.from("test_cases").delete().eq("id", id);
+    if (userId && userId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89abAB][0-9a-f]{3}-[0-9a-f]{12}$/i)) {
+      query = query.eq("user_id", userId);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    return { success: true, data };
+  } catch (error) {
+    console.error("Error deleting test case:", error);
     return { success: false, error: error.message };
   }
 };
@@ -93,7 +112,10 @@ export const getAnalytics = async (userId = null) => {
     let testQuery = supabase.from("test_cases").select("*");
     let analysisQuery = supabase.from("code_analysis").select("*");
 
-    if (userId) {
+    // Only filter by user_id if it's a valid UUID
+    const isValidUUID = userId && userId.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89abAB][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    
+    if (isValidUUID) {
       testQuery = testQuery.eq("user_id", userId);
       analysisQuery = analysisQuery.eq("user_id", userId);
     }
@@ -173,6 +195,7 @@ export const getChatHistory = async (userId = null, limit = 20) => {
 export default {
   saveTestCase,
   getTestCases,
+  deleteTestCase,
   saveAnalysis,
   getAnalytics,
   saveChatMessage,

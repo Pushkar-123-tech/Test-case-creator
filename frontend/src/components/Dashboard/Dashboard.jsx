@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { StatsCard } from './StatsCard';
 import RecentTests from './RecentTests';
-import AIPanel from './AIPanel';
 import { FileText, CheckCircle, Bug, TrendingUp } from 'lucide-react';
 import { useAppContext } from '../contexts/AppContext';
 import { aiClient } from '../../utils/aiClient';
 
 export function Dashboard({ showToast }) {
+  console.log('Dashboard component rendered');
   const { user } = useAppContext();
   const [statsData, setStatsData] = useState(null);
 
@@ -70,11 +70,8 @@ export function Dashboard({ showToast }) {
         ))}
       </div>
 
-      {/* Two Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-6">
-        <RecentTests />
-        <AIPanel showToast={showToast} />
-      </div>
+      {/* Recent Tests */}
+      <RecentTests />
     </div>
   );
 }

@@ -36,12 +36,22 @@ export class AIClient {
   }
 
   /**
-   * Generate test cases for code
+   * Generate test cases for code or feature
    */
-  async generateTests(code, testType = 'unit', userId = null) {
+  async generateTests(input, testType = 'unit', userId = null, options = {}) {
+    const { module, caseCount, coverage, settings } = options;
     return this.request('/api/ai/generate-tests', {
       method: 'POST', 
-      body: JSON.stringify({ code, testType, userId })
+      body: JSON.stringify({ 
+        code: input, 
+        feature: input,
+        testType, 
+        userId,
+        module,
+        caseCount,
+        coverage,
+        settings
+      })
     });
   }
 

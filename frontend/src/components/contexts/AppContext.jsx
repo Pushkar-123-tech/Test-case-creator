@@ -24,8 +24,28 @@ export function AppProvider({ children }) {
     font_family: 'Syne',
     font_size: 14
   });
+  
+  const [settings, setSettings] = useState({
+    theme: 'dark',
+    framework: 'jest',
+    languageModel: 'gemini-pro',
+    maxTestCases: 20,
+    geminiApiKey: '',
+    openaiApiKey: '',
+    notifications: true
+  });
 
   useEffect(() => {
+    // Load settings from localStorage
+    const savedSettings = localStorage.getItem('testCreatorSettings');
+    if (savedSettings) {
+      try {
+        setSettings(JSON.parse(savedSettings));
+      } catch (error) {
+        console.error('Failed to load settings:', error);
+      }
+    }
+    
     // Check current session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
@@ -40,13 +60,20 @@ export function AppProvider({ children }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  const updateSettings = (newSettings) => {
+    setSettings(newSettings);
+    localStorage.setItem('testCreatorSettings', JSON.stringify(newSettings));
+  };
+
   const value = {
     user,
     loading,
     generatedSets,
     setGeneratedSets,
     config,
-    setConfig
+    setConfig,
+    settings,
+    updateSettings
   };
 
   return (

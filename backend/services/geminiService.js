@@ -128,46 +128,101 @@ const parseLooseJsonObject = (text) => {
 
 /**
  * Generate test cases using Gemini AI
- * @param {string} codeSnippet - The code to generate tests for
+ * @param {string} input - The code snippet or feature description to generate tests for
  * @param {string} testType - Type of tests (unit, integration, edge-case)
+ * @param {Object} options - Additional options (module, caseCount, coverage, settings)
  * @returns {Promise<Object>} Generated test cases
  */
-export const generateTestCases = async (codeSnippet, testType = "unit") => {
+export const generateTestCases = async (input, testType = "unit", options = {}) => {
   try {
+    const { module, caseCount, coverage, settings } = options;
+    
     const prompt = `
-You are an expert software testing engineer. Generate comprehensive ${testType} test cases for the following code snippet.
+You are an expert software testing engineer and repository analyzer. Generate advanced, professional ${testType} test cases and repository insights for the following input.
 
-Code to test:
-\`\`\`
-${codeSnippet}
-\`\`\`
+Input: ${input}
+Module: ${module || 'General'}
+Test Type: ${testType}
+Number of cases: ${caseCount || '10'}
+Coverage: ${coverage || 'Standard'}
+Settings: ${JSON.stringify(settings || {})}
 
-Please provide:
-1. Test cases in a structured JSON format
-2. Each test case should include: description, input, expectedOutput, and assertion
-3. Cover happy path, edge cases, and error scenarios
-4. Use common testing frameworks (Jest, Mocha, etc.)
+REQUIREMENTS FOR TEST GENERATION:
+1. VALIDATION TESTS: Include tests for missing fields, empty input, and invalid formats (e.g., email).
+2. ERROR TESTS: Include tests for dependency failures (e.g., database, email service) and missing environment variables.
+3. EDGE CASES: Include tests for empty request bodies, large payloads, and boundary values.
+4. SECURITY TESTS: Include tests for script injection (XSS), SQL injection, and malformed input.
+5. CODE QUALITY:
+   - Use 'beforeEach' and 'afterEach' for setup and teardown.
+   - Create reusable mock helpers and utility functions.
+   - Ensure clean, consistent, and well-documented code.
+   - Remove duplicate setup logic.
+6. FRAMEWORK: Use Jest with Supertest for integration tests if applicable.
 
-IMPORTANT: Return ONLY the JSON object. Do not include any other text or markdown formatting before or after the JSON.
+REQUIREMENTS FOR REPOSITORY ANALYSIS (if input is code/repo):
+1. PROJECT STRUCTURE: Identify the likely project layout and key directories.
+2. ENTRY POINTS: Determine the main entry points (e.g., server.js, app.js).
+3. API ENDPOINTS: List identified or suggested API endpoints with their methods.
+4. DATA FLOW: Describe the flow from request -> handler -> service -> response.
+5. DEPENDENCIES: List key dependencies and required environment variables.
 
-Return a valid JSON object with this structure:
+REQUIREMENTS FOR CODE REVIEW & METRICS:
+1. INSIGHTS: Detect missing validation, tight coupling, and suggest architecture improvements (e.g., service separation).
+2. METRICS: Provide a coverage estimate (%) and highlight untested or risky areas.
+3. SECURITY IMPROVEMENTS: Suggest rate limiting, input sanitization, and other security best practices.
+
+IMPORTANT: Return ONLY a valid JSON object with NO additional text, markdown, or explanations.
+
+JSON Structure:
 {
   "testCases": [
     {
-      "id": 1,
-      "description": "Test description",
-      "input": "input values",
-      "expectedOutput": "expected output",
-      "testCode": "test code snippet"
+      "id": "TC_001",
+      "title": "Title",
+      "description": "Description",
+      "category": "validation|error|edge|security|positive|negative",
+      "priority": "high|medium|low",
+      "preconditions": ["Prerequisites"],
+      "testSteps": ["Step 1", "Step 2"],
+      "input": { "parameters": "Data", "environment": "Env" },
+      "expectedResult": { "output": "Output", "assertions": ["Assertions"] },
+      "testCode": "describe('...', () => { beforeEach(() => { ... }); it('...', () => { ... }); });",
+      "severity": "critical|high|medium|low"
     }
   ],
-  "summary": "Brief summary of test coverage"
+  "analysis": {
+    "structure": "Project structure description",
+    "entryPoints": ["list of entry points"],
+    "apiEndpoints": [{"path": "/api/...", "method": "POST", "description": "..."}],
+    "dataFlow": "request -> handler -> service -> response",
+    "dependencies": ["list"],
+    "envVars": ["list"]
+  },
+  "insights": {
+    "missingValidation": ["list"],
+    "tightCoupling": ["list"],
+    "suggestions": ["list"]
+  },
+  "metrics": {
+    "coverageEstimate": "85%",
+    "riskyAreas": ["list of files or modules"]
+  },
+  "extras": {
+    "integrationSuggestions": ["Supertest usage", "DB mocking"],
+    "securityImprovements": ["Rate limiting", "Helmet.js", "Joi validation"]
+  },
+  "summary": {
+    "totalTests": 10,
+    "coverage": "Detailed coverage info",
+    "framework": "Jest",
+    "estimatedExecutionTime": "2-3 minutes"
+  }
 }
 `;
 
     const { result, modelName } = await generateWithModelFallback(prompt);
     const text = getResponseText(result);
-
+    
     if (!text) {
       return {
         success: false,
@@ -177,26 +232,23 @@ Return a valid JSON object with this structure:
       };
     }
 
-    let testData;
     try {
-      testData = parseLooseJsonObject(text);
+      const parsedData = parseLooseJsonObject(text);
+      return {
+        success: true,
+        model: modelName,
+        data: parsedData,
+        timestamp: new Date().toISOString()
+      };
     } catch (parseError) {
-      console.error("Failed to parse AI response:", text, parseError);
+      console.error("JSON Parse Error:", parseError, "Raw Text:", text);
       return {
         success: false,
-        error: "Failed to parse AI response. Please try again.",
-        rawResponse: text,
+        error: "Failed to parse AI response as JSON: " + parseError.message,
+        rawText: text,
         timestamp: new Date().toISOString()
       };
     }
-    
-    return {
-      success: true,
-      testType,
-      model: modelName,
-      data: testData,
-      timestamp: new Date().toISOString()
-    };
   } catch (error) {
     console.error("Error generating test cases:", error);
     return {

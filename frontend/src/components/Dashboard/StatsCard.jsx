@@ -8,7 +8,7 @@ export function StatsCard({ icon: Icon, label, value, change, progress, color })
   return (
     <div className="bg-gray-800 p-4 rounded-lg border border-gray-700">
       <div className="flex items-center justify-between mb-3">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-opacity-20" style={{ backgroundColor: `${color}20` }}>
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-black/20" style={{ backgroundColor: `${color}20` }}>
           <Icon size={18} style={{ color }} />
         </div>
         <span className={`text-xs px-2 py-1 rounded ${isPositive ? 'bg-green-500 text-white' : 'bg-purple-500 text-white'}`}>

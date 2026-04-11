@@ -4,6 +4,7 @@ import { TrendChart } from './TrendChart';
 import { Zap, Save, Layers, TrendingUp } from 'lucide-react';
 
 export function AnalyticsDashboard() {
+  console.log('AnalyticsDashboard component rendered');
   const stats = [
     { icon: Zap, label: 'Cases Generated', value: '47', change: '+12%', color: '#a78bfa' },
     { icon: Save, label: 'Test Sets Saved', value: '12', change: '+3', color: '#00d4aa' },
