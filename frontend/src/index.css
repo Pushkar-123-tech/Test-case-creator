@@ -1,0 +1,204 @@
+/* index.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@import "tailwindcss";
+
+/* ---------------- BASE ---------------- */
+@layer base {
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 50%, #0a0a0f 100%);
+    color: #f8fafc;
+    overflow: hidden;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* ---------------- COMPONENTS ---------------- */
+@layer components {
+
+  .orb {
+    @apply absolute rounded-full opacity-25;
+    filter: blur(100px);
+    animation: float 12s ease-in-out infinite;
+  }
+
+  .orb-1 {
+    @apply w-[600px] h-[600px] bg-gradient-to-br from-[#6366f1] via-[#8b5cf6] to-[#06b6d4] -top-[150px] -left-[150px];
+  }
+
+  .orb-2 {
+    @apply w-[450px] h-[450px] bg-gradient-to-br from-[#10b981] via-[#06b6d4] to-[#6366f1] top-[20%] -right-[120px];
+  }
+
+  .orb-3 {
+    @apply w-[350px] h-[350px] bg-gradient-to-br from-[#f59e0b] via-[#ef4444] to-[#ec4899] bottom-[5%] left-[15%];
+  }
+
+  .orb-4 {
+    @apply w-[250px] h-[250px] bg-gradient-to-br from-[#8b5cf6] via-[#06b6d4] to-[#10b981] top-[60%] right-[30%];
+  }
+
+  .glass {
+    @apply bg-white/[0.02] backdrop-blur-xl border border-white/[0.08] rounded-2xl;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .glass-bright {
+    @apply bg-gradient-to-br from-[#6366f1]/20 via-[#8b5cf6]/10 to-[#06b6d4]/20 backdrop-blur-xl border border-[#6366f1]/30 rounded-2xl;
+  }
+
+  .glass-card {
+    @apply bg-white/[0.03] backdrop-blur-lg border border-white/[0.06] rounded-xl;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .btn-primary {
+    @apply bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#06b6d4] rounded-xl text-white font-semibold cursor-pointer transition-all duration-300 border border-white/10;
+    box-shadow: 0 0 30px rgba(99, 102, 241, 0.4);
+    background-size: 200% 200%;
+    animation: gradient-shift 3s ease infinite;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 0 50px rgba(99, 102, 241, 0.6);
+  }
+
+  .btn-ghost {
+    @apply bg-transparent border border-white/[0.12] rounded-lg text-[#cbd5e1] font-medium cursor-pointer transition-all duration-300;
+  }
+
+  .btn-ghost:hover {
+    @apply text-[#a78bfa];
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer text-[#94a3b8] text-sm font-medium;
+  }
+
+  .nav-item:hover {
+    @apply text-white;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);
+  }
+
+  .nav-item.active {
+    @apply bg-gradient-to-r from-[#6366f1]/30 to-[#8b5cf6]/20 text-[#a78bfa] border border-[#6366f1]/40;
+    box-shadow: 0 0 25px rgba(99, 102, 241, 0.3);
+  }
+
+  .stat-card {
+    @apply bg-white/[0.03] border border-white/[0.08] rounded-2xl p-6;
+  }
+
+  .stat-card:hover {
+    box-shadow: 0 0 30px rgba(99, 102, 241, 0.2);
+  }
+
+  .ai-input {
+    @apply bg-white/[0.02] border border-white/[0.08] rounded-xl text-[#f8fafc] p-4 w-full;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border;
+  }
+
+  .badge-purple {
+    @apply bg-[#6366f1]/20 text-[#a78bfa] border-[#6366f1]/40;
+  }
+
+  .badge-green {
+    @apply bg-[#10b981]/20 text-[#10b981] border-[#10b981]/40;
+  }
+
+  .badge-pink {
+    @apply bg-[#ec4899]/20 text-[#ec4899] border-[#ec4899]/40;
+  }
+
+  .badge-orange {
+    @apply bg-[#f59e0b]/20 text-[#f59e0b] border-[#f59e0b]/40;
+  }
+
+  .question-item {
+    @apply bg-white/[0.02] border border-white/[0.06] rounded-xl p-5 backdrop-blur-sm;
+  }
+
+  .question-item:hover {
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+  }
+
+  .prog-bar {
+    @apply h-2 bg-white/[0.08] rounded-full overflow-hidden shadow-inner;
+  }
+
+  .prog-fill {
+    @apply h-full rounded-full transition-all duration-500;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  }
+
+  .loading-spinner {
+    @apply w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin;
+  }
+}
+
+/* ---------------- ANIMATIONS ---------------- */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-40px);
+  }
+}
+
+@keyframes gradient-shift {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* ---------------- LIGHT MODE ---------------- */
+html.light-theme .badge {
+  @apply bg-black/20 border-black/40;
+}
+
+/* Fix select dropdown */
+.ai-input {
+  background-color: #0f172a; /* dark bg */
+  color: #e2e8f0; /* light text */
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Fix dropdown options */
+.ai-input option {
+  background-color: #0f172a; /* dark dropdown */
+  color: #e2e8f0;
+}
+
+/* Optional hover effect */
+.ai-input option:hover {
+  background-color: #1e293b;
+}
